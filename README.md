@@ -55,12 +55,13 @@ if let next = page.nextOffset {
 | Area      | Methods |
 |-----------|---------|
 | Account   | `me()` |
-| Projects  | `projects()`, `project(_:)`, `createProject(name:)`, `deleteProject(_:)` |
-| Channels  | `channels()`, `channels(inProject:range:)`, `createChannel(project:name:icon:)`, `deleteChannel(_:)` |
-| Logging   | `log(project:channel:event:tags:)`, `deleteEvent(id:)` |
+| Projects  | `projects()`, `project(_:)` |
+| Channels  | `channels()`, `channels(inProject:range:)` |
+| Logging   | `log(project:channel:event:tags:)` |
 | Events    | `events(offset:)`, `events(project:offset:)`, `events(project:channel:offset:)` |
-| Search    | `search(project:message:limit:offset:)`, `search(project:tagKey:tagValue:limit:offset:)` |
-| Push      | `registerDevice(token:installationID:appVersion:appBuild:environment:platform:)` |
+
+StackifoKit is intentionally read-and-log only: creating or deleting projects,
+channels, and events is done in the [Stackifo dashboard](https://app.stackifo.com).
 
 ## Examples
 
@@ -75,25 +76,6 @@ for channel in data.channels {
 }
 ```
 
-### Search
-
-```swift
-let matches = try await client.search(project: "website", message: "signup")
-let proUsers = try await client.search(project: "website", tagKey: "plan", tagValue: "pro")
-```
-
-### Register for push (in your `AppDelegate`)
-
-```swift
-try await client.registerDevice(
-    token: deviceTokenHex,
-    installationID: installationID,
-    appVersion: "1.0.0",
-    appBuild: "42",
-    environment: .production
-)
-```
-
 ## Timestamps
 
 Events expose `created` as the raw API string and `createdDate` as a parsed `Date`.
@@ -106,12 +88,12 @@ All calls throw `StackifoError`. Convenience classifiers cover the common HTTP s
 
 ```swift
 do {
-    try await client.createProject(name: "Website")
+    try await client.log(project: "website", channel: "signups", event: "New signup")
 } catch let error as StackifoError {
-    if error.isConflict {
-        // 409 — a project with that slug already exists
-    } else if error.isUnauthorized {
+    if error.isUnauthorized {
         // 401 — bad or missing API key
+    } else if error.isRateLimited {
+        // 429 — over quota or rate limited, back off
     } else {
         print(error.localizedDescription)
     }

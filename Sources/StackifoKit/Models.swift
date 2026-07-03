@@ -69,15 +69,6 @@ public struct ChannelSummary: Decodable, Equatable {
     }
 }
 
-/// A channel as returned by create.
-public struct Channel: Decodable, Equatable {
-    public let id: Int
-    public let projectID: Int
-    public let name: String
-    public let slug: String
-    public let icon: String?
-}
-
 public struct DailyCount: Decodable, Equatable {
     public let date: String
     public let count: Int
@@ -182,8 +173,7 @@ public struct Event: Decodable, Equatable {
     }
 }
 
-/// A page of events. Search endpoints return only `events`; the paginated
-/// event endpoints also populate the pagination fields.
+/// A page of events with pagination fields.
 public struct EventsPage: Decodable, Equatable {
     public let events: [Event]
     public let limit: Int?
@@ -226,6 +216,4 @@ struct StatusEnvelope: Decodable { let status: String }
 struct ProjectsEnvelope: Decodable { let projects: [Project] }
 struct ProjectEnvelope: Decodable { let project: Project }
 struct ChannelsEnvelope: Decodable { let channels: [ChannelSummary] }
-struct ChannelEnvelope: Decodable { let channel: Channel }
-struct DeleteEnvelope: Decodable { let deleted: String? ; let deletedID: Int? }
 struct APIErrorBody: Decodable { let error: String? }

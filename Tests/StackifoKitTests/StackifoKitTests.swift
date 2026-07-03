@@ -73,18 +73,6 @@ final class StackifoKitTests: XCTestCase {
         XCTAssertEqual(page.events.count, 1)
     }
 
-    func testDecodeSearchResultsAsPage() throws {
-        // Search responses carry only status + events.
-        let json = """
-        {"status":"ok","events":[
-          {"id":9,"message":"found","created":"2026-07-01 12:00:00",
-           "channel":{"id":44,"slug":"signups","name":"Signups","icon":"🎉"}}]}
-        """
-        let page = try decode(EventsPage.self, json)
-        XCTAssertNil(page.limit)
-        XCTAssertEqual(page.events.first?.message, "found")
-    }
-
     func testDecodeProjectChannelsDaily() throws {
         let json = """
         {"status":"ok","project_id":12,"project_name":"Website","project_slug":"website",
