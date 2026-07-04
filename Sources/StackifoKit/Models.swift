@@ -164,12 +164,7 @@ public struct Event: Decodable, Equatable {
         projectName = try c.decodeIfPresent(String.self, forKey: .projectName)
         projectSlug = try c.decodeIfPresent(String.self, forKey: .projectSlug)
         channel = try c.decodeIfPresent(EventChannel.self, forKey: .channel)
-        if let decodedTags = try? c.decodeIfPresent([String: String].self, forKey: .tags),
-           let decodedTags {
-            tags = decodedTags
-        } else {
-            tags = [:]
-        }
+        tags = (try? c.decodeIfPresent([String: String].self, forKey: .tags)) ?? [:]
     }
 }
 
